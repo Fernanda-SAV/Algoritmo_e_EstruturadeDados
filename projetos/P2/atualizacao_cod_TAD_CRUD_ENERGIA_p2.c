@@ -73,6 +73,33 @@ float buscarConsumo(ListaConsumo *lista, int mes) {
     }
 }
 
+//essa funcao a seguir é a responsável por atualizar um consumo cadastrado
+//aq, para atualizar um consumo a gnt garante que ele ja exista, acabamos reutilizando a funcao de busca pois
+//assim a gnt verifica se o consumo existe, logo, isso significa q uma funcao do nosso TAD pode usar outra funcao do proprio TAD
+
+int atualizarConsumo(ListaConsumo *lista, int mes, float gasto) {
+
+    if (mes < 1 || mes > 12) {
+
+        return 0;
+
+    } else if (buscarConsumo(lista, mes) == -1) {
+
+        return 0;
+
+    } else if (gasto < 0) {
+
+        return 0;
+
+    } else {
+
+        lista->consumo[mes - 1] = gasto;
+
+        return 1;
+
+    }
+}
+
 int main() {
 
     ListaConsumo lista; //agora aqui já estamos declarando a lista
@@ -233,9 +260,10 @@ int main() {
 
                 printf ("Mês inválido! Tente novamente.\n");
             
-            } else if (lista.consumo[mes - 1] != -1) {
-
-                printf("Consumo atual: %.2f kWh\n", lista.consumo[mes - 1]);
+           } else if (buscarConsumo(&lista, mes) != -1) {
+//aq a gnt fez uma pequena modificacao na parte para consultar o consumo existente, pois agr
+//usamos a funcao de busca em vez de acessar diretamente o vetor
+                printf("Consumo atual: %.2f kWh\n", buscarConsumo(&lista, mes));
 
                 printf("Digite o novo consumo: ");
                 scanf("%f%c", &gasto, &teste);
@@ -255,10 +283,17 @@ int main() {
                     printf ("Consumo inválido! Tente novamente.\n");
              
                 } else {
+//aq tbm estamos atualizando, o main() continua responsável por apresentar 
+//as mensagens, enquanto a função fica responsável por modificar os dados.
+                    if (atualizarConsumo(&lista, mes, gasto) == 1) {
 
-                    lista.consumo[mes - 1] = gasto;
-                    printf("Consumo atualizado com sucesso!\n");
+                        printf("Consumo atualizado com sucesso!\n");
 
+                    } else {
+
+                        printf("Não foi possível atualizar o consumo.\n");
+
+                    }
                 }
 
             } else {
