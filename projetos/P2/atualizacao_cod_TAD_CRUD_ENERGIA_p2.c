@@ -54,6 +54,25 @@ int cadastrarConsumo(ListaConsumo *lista, int mes, float gasto) {
     }
 }
 
+//agora estamos criando a funcao de buscar consumo do mes
+//nessa funcao colocamos o ponteiro da estrutura de armazenamento e o mes que queremos
+//aq basta sabermos qual lista que vai ser consultada e qual mes que queremos buscar
+//a gnt usa float tbm ja q o consumo pode ter casas decimais
+//caso o mes n possua cadastro, vai retornar -1, bem como tbm ocorrerá caso o mes seja invalido
+//assim a gnt evita o acesso a posições q nao existem no vetor
+float buscarConsumo(ListaConsumo *lista, int mes) {
+
+    if (mes < 1 || mes > 12) {
+
+        return -1;
+
+    } else {
+
+        return lista->consumo[mes - 1];
+
+    }
+}
+
 int main() {
 
     ListaConsumo lista; //agora aqui já estamos declarando a lista
@@ -173,13 +192,22 @@ int main() {
 
                 printf ("Mês inválido! Tente novamente.\n");
 
-            } else if (lista.consumo[mes - 1] != -1) {
-                
-                printf ("Consumo do mês %d: %.2f kWh\n", mes, lista.consumo[mes - 1]);
-            
-            } else {
-                printf ("Não há consumo cadastrado para esse mês.\n");
-           
+            } else { //aq a gnt modificou tbm em relacao ao crud original ja q agora estamos armazenando na
+                //variavek gasto o valor retornado pela funcao
+                //agr o read nao precisa mais acessar diretamente o vetor
+
+                gasto = buscarConsumo(&lista, mes);
+
+                if (gasto != -1) {
+
+                    printf("Consumo do mês %d: %.2f kWh\n",
+                        mes, gasto);
+
+                } else {
+
+                    printf("Não há consumo cadastrado para esse mês.\n");
+
+                }
             }
         }
 
