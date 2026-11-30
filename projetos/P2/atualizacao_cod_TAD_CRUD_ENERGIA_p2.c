@@ -12,6 +12,21 @@ typedef struct {
 
 } ListaConsumo; //entao criamos o tipo de dado ListaConsumo para usar no nosso cod
 
+
+//agora vamos colocar uma função que vai inicializar a lista de consumo
+//aqui a gnt já usa ponteiro em ListaConsumo *lista
+//estamos usando pois queremos que a função possa modificar a lista original que declaramos
+//em main
+void inicializarLista(ListaConsumo *lista) {
+
+    for (int i = 0; i < 12; i++) {
+
+        lista->consumo[i] = -1;
+
+    }
+}
+
+
 int main() {
 
     ListaConsumo lista; //agora aqui já estamos declarando a lista
@@ -25,9 +40,7 @@ int main() {
     int continuar = 1;
     char teste;
 
-    for (int i = 0; i < 12; i++) {
-        lista.consumo[i] = -1;
-    }
+    inicializarLista(&lista); //isso aqui ficou no lugar do for que antes era aqui dentro
 
     while (continuar == 1) {
 
