@@ -27,6 +27,33 @@ void inicializarLista(ListaConsumo *lista) {
 }
 
 
+//agora vamos incluir a funcao de cadastrarconsumo 
+//nessa funcao podemos ver tres parametros, que é a ListaConsumo *lista, o int mes e o float gasto
+//estamos usando int aqui pq dessa vez preciisamos retornar uma informação
+
+int cadastrarConsumo(ListaConsumo *lista, int mes, float gasto) {
+
+    if (mes < 1 || mes > 12) {
+
+        return 0;
+
+    } else if (lista->consumo[mes - 1] != -1) {
+
+        return 0;
+
+    } else if (gasto < 0) {
+
+        return 0;
+
+    } else {
+
+        lista->consumo[mes - 1] = gasto;
+
+        return 1;
+
+    }
+}
+
 int main() {
 
     ListaConsumo lista; //agora aqui já estamos declarando a lista
@@ -108,10 +135,18 @@ int main() {
                     printf ("Consumo inválido! Tente novamente.\n");
 
                 } else {
+//nesse ponto aqui que modificamos a parte da funcao de caddastro, modificando como era antes no crud
+//aqui a gnt envia a &lista, que é o endereço da estrutura de armazenamento, enviamos o mes informado pelo usuario e o consumo (gasto) tambem
+//aqui também pedimos para a funcao retornar 1 pois assim saberemos que tivemos sucesso no cadastro
+                    if (cadastrarConsumo(&lista, mes, gasto) == 1) {
 
-                    lista.consumo[mes - 1] = gasto;
-                    printf("Consumo cadastrado com sucesso!\n");
+                        printf("Consumo cadastrado com sucesso!\n");
 
+                    } else {
+
+                        printf("Não foi possível cadastrar o consumo.\n");
+
+                    }
                 }
             }
         }
