@@ -1,6 +1,7 @@
 // CRUD implementado com TAD feito para a P2 da disciplina de Algoritmo e Estrutura de Dados
 // Discentes: Fernanda Sousa de Assunção Vale - matrícula: 20250071607 e Luiz Ruifeng Mei - matrícula: 20240006006
 #include <stdio.h>
+#include <math.h> //usamos isfinite para verificar se a tarifa é um numero finito
 
 
 //aq vamos usar o struct para poder
@@ -60,7 +61,8 @@ int cadastrarConsumo(ListaConsumo *lista, int mes, float gasto) {
 //a gnt usa float tbm ja q o consumo pode ter casas decimais
 //caso o mes n possua cadastro, vai retornar -1, bem como tbm ocorrerá caso o mes seja invalido
 //assim a gnt evita o acesso a posições q nao existem no vetor
-float buscarConsumo(ListaConsumo *lista, int mes) {
+//adicionamos const pq a busca nao modifica os dados da lista
+float buscarConsumo(const ListaConsumo *lista, int mes) {
 
     if (mes < 1 || mes > 12) {
 
@@ -100,6 +102,101 @@ int atualizarConsumo(ListaConsumo *lista, int mes, float gasto) {
     }
 }
 
+//essa funcao reutiliza buscarConsumo para conferir se o mes é valido
+//e se existe consumo cadastrado antes de fazer a exclusao.
+//o valor -1 representa um mes sem cadastro, assim como no CRUD original.
+//retornamos 0 quando nao foi possivel deletar e 1 quando deu certo.
+int deletarConsumo(ListaConsumo *lista, int mes) {
+
+    if (buscarConsumo(lista, mes) == -1) {
+
+        return 0;
+
+    } else {
+
+        lista->consumo[mes - 1] = -1;
+
+        return 1;
+
+    }
+}
+
+
+//a gente usa buscarConsumo para obter o gasto do mes informado.
+//usamos const porque essa funcao so consulta os dados, sem modificar a lista.
+//se nao houver cadastro ou a tarifa for invalida, retornamos -1.
+//caso contrario, multiplicamos o consumo em kWh pela tarifa.
+float calcularCustoMensal(const ListaConsumo *lista, int mes, float tarifa) {
+
+    float gasto = buscarConsumo(lista, mes);
+
+    if (gasto == -1 || !isfinite(tarifa) || tarifa < 0) {
+
+        return -1;
+
+    } else {
+
+        return gasto * tarifa;
+
+    }
+}
+
+
+//essa funcao soma os consumos de janeiro ate o mes informado.
+//reutilizamos buscarConsumo dentro do for para consultar cada mes.
+//se algum mes nao possuir cadastro, retornamos -1 e interrompemos a soma.
+float calcularConsumoAcumulado(const ListaConsumo *lista, int mesFinal) {
+
+    float total = 0;
+
+    if (mesFinal < 1 || mesFinal > 12) {
+
+        return -1;
+
+    }
+
+    for (int mes = 1; mes <= mesFinal; mes++) {
+
+        float gasto = buscarConsumo(lista, mes);
+
+        if (gasto == -1) {
+
+            return -1;
+
+        } else {
+
+            total = total + gasto;
+
+        }
+    }
+
+    return total;
+}
+
+
+//aq reutilizamos calcularConsumoAcumulado para obter o consumo do periodo.
+//assim nao precisamos repetir o for da funcao anterior.
+//o periodo vai de janeiro ate o mes escolhido, como no CRUD original.
+//o custo total é calculado multiplicando o consumo acumulado pela tarifa.
+float calcularCustoAnual(const ListaConsumo *lista, int mesFinal, float tarifa) {
+
+    float consumoTotal = calcularConsumoAcumulado(lista, mesFinal);
+
+    if (consumoTotal == -1 || !isfinite(tarifa) || tarifa < 0) {
+
+        return -1;
+
+    } else {
+
+        return consumoTotal * tarifa;
+
+    }
+}
+
+
+
+//a partir daqui o main fica responsavel pelo menu, entradas e mensagens.
+//as operacoes de consulta, alteracao e calculo usam as funcoes do TAD.
 int main() {
 
     ListaConsumo lista; //agora aqui já estamos declarando a lista
@@ -158,7 +255,7 @@ int main() {
 
                 printf ("Mês inválido! Tente novamente.\n");
 
-            } else if (lista.consumo[mes - 1] != -1) {
+            } else if (buscarConsumo(&lista, mes) != -1) { //a consulta agora usa o TAD
 
                 printf ("Consumo já cadastrado para este mês! Tente novamente.\n");
 
@@ -181,7 +278,7 @@ int main() {
                     printf ("Consumo inválido! Tente novamente.\n");
 
                 } else {
-//nesse ponto aqui que modificamos a parte da funcao de caddastro, modificando como era antes no crud
+//nesse ponto aqui que modificamos a parte da funcao de cadastro, modificando como era antes no crud
 //aqui a gnt envia a &lista, que é o endereço da estrutura de armazenamento, enviamos o mes informado pelo usuario e o consumo (gasto) tambem
 //aqui também pedimos para a funcao retornar 1 pois assim saberemos que tivemos sucesso no cadastro
                     if (cadastrarConsumo(&lista, mes, gasto) == 1) {
@@ -220,7 +317,7 @@ int main() {
                 printf ("Mês inválido! Tente novamente.\n");
 
             } else { //aq a gnt modificou tbm em relacao ao crud original ja q agora estamos armazenando na
-                //variavek gasto o valor retornado pela funcao
+                //variavel gasto o valor retornado pela funcao
                 //agr o read nao precisa mais acessar diretamente o vetor
 
                 gasto = buscarConsumo(&lista, mes);
@@ -237,7 +334,6 @@ int main() {
                 }
             }
         }
-
 
         // UPDATE
 
@@ -302,6 +398,7 @@ int main() {
 
             }
         }
+
         // DELETE
 
         if (opcao == 4) {
@@ -323,14 +420,13 @@ int main() {
 
                 printf ("Mês inválido! Tente novamente.\n");
 
-            } else if (lista.consumo[mes - 1] == -1) {
+            } else if (deletarConsumo(&lista, mes) == 1) { //a exclusao fica na funcao do TAD
 
-                printf ("Não há consumo cadastrado para esse mês.\n");
+                printf ("Consumo deletado com sucesso!\n");
 
             } else {
 
-                lista.consumo[mes - 1] = -1;
-                printf ("Consumo deletado com sucesso!\n");
+                printf ("Não há consumo cadastrado para esse mês.\n");
 
             }
 
@@ -374,7 +470,7 @@ int main() {
 
                     printf ("Mês inválido! Tente novamente.\n");
 
-                } else if (lista.consumo[mes - 1] != -1) {
+                } else if (buscarConsumo(&lista, mes) != -1) { //verificamos se o mes possui cadastro
 
                     printf ("Digite o valor da tarifa por kWh: R$ ");
                     scanf ("%f%c", &tarifa, &teste);
@@ -389,15 +485,16 @@ int main() {
 
                         }
 
-                    } else if (tarifa < 0) {
+                    } else if (!isfinite(tarifa) || tarifa < 0) {
 
                         printf("Tarifa inválida! Não pode ser negativa.\n");
 
                     } else {
 
-                        custo = lista.consumo[mes - 1] * tarifa;
+                        //o calculo e a consulta passam pelas funcoes do TAD
+                        custo = calcularCustoMensal(&lista, mes, tarifa);
 
-                        printf("Consumo: %.2f kWh\n", lista.consumo[mes - 1]);
+                        printf("Consumo: %.2f kWh\n", buscarConsumo(&lista, mes));
                         printf("Custo estimado: R$ %.2f\n", custo);
 
                     }
@@ -411,9 +508,6 @@ int main() {
 
                 //a tarifa HOJE (28/09/2026) da equatorial com impostos está R$ 1.11 por kWh
              
-
-                int encontrado = 0;
-
                 printf ("Em que mês você está (1 a 12)? ");
                 scanf ("%d%c", &mes, &teste);
 
@@ -435,20 +529,14 @@ int main() {
 
                 if (mes >= 1 && mes <= 12) {
 
-                    for (int i = 0; i < mes && encontrado != 1; i++) {
+                    //essa funcao substitui o for que antes ficava no main
+                    float consumoTotal = calcularConsumoAcumulado(&lista, mes);
 
-                        if (lista.consumo[i] == -1) {
+                    if (consumoTotal == -1) {
 
-                            printf("Existe consumo não cadastrado durante o período informado! Tente novamente.\n");
-                            encontrado = 1;
+                        printf("Existe consumo não cadastrado durante o período informado! Tente novamente.\n");
 
-                        } else {
-
-                            custo = lista.consumo[i] + custo;
-                        }
-                    }
-
-                    if (custo >= 0 && encontrado == 0) {
+                    } else {
 
                         printf("Digite o valor da tarifa por kWh: R$ ");
                         scanf("%f%c", &tarifa, &teste);
@@ -461,13 +549,14 @@ int main() {
                                 scanf("%c", &teste);
                             }
 
-                        } else if (tarifa < 0) {
+                        } else if (!isfinite(tarifa) || tarifa < 0) {
                             printf("Tarifa inválida! Não pode ser negativa.\n");
 
                         } else {
 
-                            printf("Consumo: %.2f kWh\n", custo);
-                            custo = custo * tarifa;
+                            //calculamos o custo do periodo usando o TAD
+                            custo = calcularCustoAnual(&lista, mes, tarifa);
+                            printf("Consumo: %.2f kWh\n", consumoTotal);
                             printf("Custo estimado: R$ %.2f\n", custo);
 
                         }
